@@ -7,6 +7,7 @@ import {
     Palette,
     Ruler,
     Shirt,
+    ClipboardList,
     ShoppingCart,
     Sun,
     Tags,
@@ -46,6 +47,11 @@ const mainNavItems = computed<NavItem[]>(() => [
         title: 'Carrito',
         href: '/carrito',
         icon: ShoppingCart,
+    },
+    {
+        title: 'Mis Pedidos',
+        href: '/pedidos',
+        icon: ClipboardList,
     },
     ...(page.props.auth.user?.rol === 2
         ? [

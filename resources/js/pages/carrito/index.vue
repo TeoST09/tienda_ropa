@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Minus, Plus, ShoppingBag } from '@lucide/vue';
+import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
+import InputError from '@/components/InputError.vue';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 type ProductoCarrito = {
     id: number;
@@ -13,12 +17,29 @@ type ProductoCarrito = {
     stock: number;
 };
 
-defineProps<{
+const props = defineProps<{
     productos: ProductoCarrito[];
 }>();
 
+const form = useForm({
+    provincia: '',
+    localidad: '',
+    direccion: '',
+    carrito: '',
+});
+
 const tieneOferta = (producto: ProductoCarrito) =>
     Number(producto.oferta ?? 0) > 0;
+
+const totalCentavos = computed(() =>
+    props.productos.reduce((total, producto) => {
+        const precio = tieneOferta(producto)
+            ? producto.oferta
+            : producto.precio;
+
+        return total + Math.round(Number(precio) * 100) * producto.cantidad;
+    }, 0),
+);
 
 const aumentarCantidad = (productoId: number) => {
     router.post('/carrito/agregar', { producto_id: productoId });
@@ -26,6 +47,10 @@ const aumentarCantidad = (productoId: number) => {
 
 const disminuirCantidad = (productoId: number) => {
     router.post('/carrito/disminuir', { producto_id: productoId });
+};
+
+const comprar = () => {
+    form.post('/carrito/comprar');
 };
 </script>
 
@@ -120,6 +145,66 @@ const disminuirCantidad = (productoId: number) => {
                     </span>
                 </div>
             </article>
+
+            <form
+                class="space-y-5 rounded-xl border border-sidebar-border/70 bg-card p-5"
+                @submit.prevent="comprar"
+            >
+                <div class="flex items-center justify-between gap-4">
+                    <h2 class="text-lg font-semibold">Datos de entrega</h2>
+                    <p class="text-lg font-bold">
+                        Total: ${{ (totalCentavos / 100).toFixed(2) }}
+                    </p>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="space-y-2">
+                        <Label for="provincia">Provincia</Label>
+                        <Input
+                            id="provincia"
+                            v-model="form.provincia"
+                            name="provincia"
+                            maxlength="100"
+                            required
+                        />
+                        <InputError :message="form.errors.provincia" />
+                    </div>
+
+                    <div class="space-y-2">
+                        <Label for="localidad">Localidad</Label>
+                        <Input
+                            id="localidad"
+                            v-model="form.localidad"
+                            name="localidad"
+                            maxlength="100"
+                            required
+                        />
+                        <InputError :message="form.errors.localidad" />
+                    </div>
+
+                    <div class="space-y-2 sm:col-span-2">
+                        <Label for="direccion">Dirección</Label>
+                        <Input
+                            id="direccion"
+                            v-model="form.direccion"
+                            name="direccion"
+                            maxlength="255"
+                            required
+                        />
+                        <InputError :message="form.errors.direccion" />
+                    </div>
+                </div>
+
+                <InputError :message="form.errors.carrito" />
+
+                <Button
+                    type="submit"
+                    class="w-full"
+                    :disabled="form.processing"
+                >
+                    Comprar
+                </Button>
+            </form>
         </div>
 
         <section

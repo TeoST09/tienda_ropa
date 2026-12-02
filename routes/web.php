@@ -1,12 +1,13 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CategoriasController;
 use App\Http\Controllers\ColoresController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PedidosController;
 use App\Http\Controllers\ProductosController;
 use App\Http\Controllers\TallasController;
-use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\UsuariosController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('productos', [ProductosController::class, 'indexUser'])
         ->name('productos.indexUser');
+    Route::get('productos/showUser/{producto}', [ProductosController::class, 'showUser'])
+        ->name('productos.showUser');
 
     Route::get('carrito', [CarritoController::class, 'index'])
         ->name('carrito.ver');
@@ -29,6 +32,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('carrito.agregar');
     Route::post('carrito/disminuir', [CarritoController::class, 'disminuirCarrito'])
         ->name('carrito.disminuir');
+    Route::post('carrito/comprar', [CarritoController::class, 'comprar'])
+        ->name('carrito.comprar');
+
+    Route::get('pedidos', [PedidosController::class, 'index'])
+        ->name('pedidos.index');
+    Route::get('pedidos/{pedido}', [PedidosController::class, 'show'])
+        ->name('pedidos.show');
 
     Route::middleware('admin')->group(function () {
         Route::get('tallas', [TallasController::class, 'index'])
@@ -75,12 +85,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('categorias.destroy');
 
         // Productos
-
-        Route::get('productos', [ProductosController::class, 'indexUser'])
-            ->name('productos.indexUser');
-        
-        Route::get('productos/showUser/{producto}', [ProductosController::class, 'showUser'])
-            ->name('productos.showUser');
 
         Route::get('productos/admin', [ProductosController::class, 'index'])
             ->name('productos.admin.index');
