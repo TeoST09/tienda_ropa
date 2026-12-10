@@ -18,9 +18,20 @@ type DashboardStats = {
     categories: number;
 };
 
+type PedidoReciente = {
+    id: number;
+    usuario_id: number;
+    usuario?: {
+        name: string;
+    } | null;
+    estado: string;
+    coste: number | string;
+};
+
 const props = defineProps<{
     isAdmin: boolean;
     stats: DashboardStats | null;
+    recentOrders: PedidoReciente[];
 }>();
 
 const quickLinks = [
@@ -28,12 +39,6 @@ const quickLinks = [
     { title: 'Crear talla', href: '/tallas/crear' },
     { title: 'Crear color', href: '/colores/crear' },
     { title: 'Crear categoría', href: '/categorias/crear' },
-];
-
-const demoOrders = [
-    { id: 'DEMO-001', customer: 'Cliente de prueba 1', status: 'Pendiente' },
-    { id: 'DEMO-002', customer: 'Cliente de prueba 2', status: 'En preparación' },
-    { id: 'DEMO-003', customer: 'Cliente de prueba 3', status: 'Enviado' },
 ];
 
 defineOptions({
@@ -240,43 +245,59 @@ defineOptions({
                                     Pedidos recientes
                                 </h2>
                                 <p class="text-sm text-muted-foreground">
-                                    Vista de ejemplo
+                                    Últimos pedidos recibidos
                                 </p>
                             </div>
                         </div>
-                        <span
-                            class="w-fit rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300"
+                        <Link
+                            href="/pedidos/admin"
+                            class="text-sm font-medium text-primary hover:underline"
                         >
-                            DEMO
-                        </span>
+                            Ver todos
+                        </Link>
                     </div>
 
-                    <div class="mt-5 divide-y divide-border">
+                    <div
+                        v-if="props.recentOrders.length > 0"
+                        class="mt-5 divide-y divide-border"
+                    >
                         <div
-                            v-for="order in demoOrders"
-                            :key="order.id"
+                            v-for="pedido in props.recentOrders"
+                            :key="pedido.id"
                             class="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                         >
-                            <div>
-                                <p class="text-sm font-medium">
-                                    {{ order.id }}
-                                </p>
-                                <p class="mt-1 text-sm text-muted-foreground">
-                                    {{ order.customer }}
-                                </p>
-                            </div>
-                            <span
-                                class="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+                            <Link
+                                :href="`/pedidos/admin/${pedido.id}`"
+                                class="flex min-w-0 flex-1 items-center justify-between gap-4"
                             >
-                                {{ order.status }}
-                            </span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium">
+                                        Pedido #{{ pedido.id }}
+                                    </p>
+                                    <p
+                                        class="mt-1 truncate text-sm text-muted-foreground"
+                                    >
+                                        {{
+                                            pedido.usuario?.name ??
+                                            `Usuario #${pedido.usuario_id}`
+                                        }}
+                                    </p>
+                                </div>
+                                <div class="shrink-0 text-right">
+                                    <span
+                                        class="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+                                    >
+                                        {{ pedido.estado }}
+                                    </span>
+                                    <p class="mt-2 text-sm font-semibold">
+                                        ${{ Number(pedido.coste).toFixed(2) }}
+                                    </p>
+                                </div>
+                            </Link>
                         </div>
                     </div>
-                    <p
-                        class="mt-5 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground"
-                    >
-                        Estos datos son ficticios para mostrar el diseño; no
-                        representan pedidos reales.
+                    <p v-else class="mt-5 text-sm text-muted-foreground">
+                        No hay pedidos registrados.
                     </p>
                 </div>
             </section>

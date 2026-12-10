@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Categorias;
 use App\Models\Colores;
+use App\Models\Pedidos;
 use App\Models\Productos;
 use App\Models\Talla;
 use App\Models\User;
@@ -27,6 +28,9 @@ class DashboardController extends Controller
                 'colors' => Colores::count(),
                 'categories' => Categorias::count(),
             ] : null,
+            'recentOrders' => $isAdmin
+                ? Pedidos::with('usuario')->orderByDesc('id')->limit(5)->get()
+                : [],
         ]);
     }
 }
