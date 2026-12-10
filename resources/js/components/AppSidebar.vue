@@ -7,6 +7,7 @@ import {
     Palette,
     Ruler,
     Shirt,
+    ClipboardCheck,
     ClipboardList,
     ShoppingCart,
     Sun,
@@ -79,6 +80,11 @@ const mainNavItems = computed<NavItem[]>(() => [
                   title: 'Administrar productos',
                   href: '/productos/admin',
                   icon: Shirt,
+              },
+              {
+                  title: 'Administrar pedidos',
+                  href: '/pedidos/admin',
+                  icon: ClipboardCheck,
               },
           ]
         : []),

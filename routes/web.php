@@ -38,6 +38,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('pedidos', [PedidosController::class, 'index'])
         ->name('pedidos.index');
     Route::get('pedidos/{pedido}', [PedidosController::class, 'show'])
+        ->whereNumber('pedido')
         ->name('pedidos.show');
 
     Route::middleware('admin')->group(function () {
@@ -117,6 +118,26 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('usuarios/{usuario}', [UsuariosController::class, 'destroy'])
             ->name('usuarios.destroy');
 
+        // Pedidos
+
+        Route::get('pedidos/admin', [PedidosController::class, 'indexAdmin'])
+            ->name('pedidos.admin.index');
+        Route::get('pedidos/admin/crear', [PedidosController::class, 'createAdmin'])
+            ->name('pedidos.admin.create');
+        Route::post('pedidos/admin', [PedidosController::class, 'storeAdmin'])
+            ->name('pedidos.admin.store');
+        Route::get('pedidos/admin/{pedido}', [PedidosController::class, 'showAdmin'])
+            ->whereNumber('pedido')
+            ->name('pedidos.admin.show');
+        Route::get('pedidos/admin/{pedido}/editar', [PedidosController::class, 'editAdmin'])
+            ->whereNumber('pedido')
+            ->name('pedidos.admin.edit');
+        Route::put('pedidos/admin/{pedido}', [PedidosController::class, 'updateAdmin'])
+            ->whereNumber('pedido')
+            ->name('pedidos.admin.update');
+        Route::delete('pedidos/admin/{pedido}', [PedidosController::class, 'destroyAdmin'])
+            ->whereNumber('pedido')
+            ->name('pedidos.admin.destroy');
     });
 });
 
