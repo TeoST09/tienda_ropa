@@ -7,6 +7,8 @@ import { dashboard } from '@/routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { FlashToast } from '@/types/ui';
+import Pagination from '@/components/Pagination.vue';
+import type { PaginatedData } from '@/types/pagination';
 
 type Talla = {
     id: number;
@@ -14,7 +16,7 @@ type Talla = {
 };
 
 defineProps<{
-    tallas: Talla[];
+    tallas: PaginatedData<Talla>;
     search: string;
 }>();
 
@@ -39,7 +41,7 @@ watch(
             }
         }
     },
-    { immediate: true }
+    { immediate: true },
 );
 
 const eliminarTalla = (talla: Talla) => {
@@ -55,7 +57,9 @@ const eliminarTalla = (talla: Talla) => {
     <Head title="Tallas" />
 
     <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+            class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+        >
             <div>
                 <h1 class="text-2xl font-semibold">Tallas</h1>
                 <p class="mt-1 text-sm text-muted-foreground">
@@ -69,20 +73,20 @@ const eliminarTalla = (talla: Talla) => {
                     action="/tallas"
                     class="flex flex-1 gap-2 sm:flex-initial"
                 >
-                <div class="relative w-full sm:w-64">
-                    <Search
-                        class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                        aria-hidden="true"
-                    />
-                    <Input
-                        type="search"
-                        name="search"
-                        :default-value="search"
-                        placeholder="Buscar tallas..."
-                        aria-label="Buscar tallas"
-                        class="pl-9"
-                    />
-                </div>
+                    <div class="relative w-full sm:w-64">
+                        <Search
+                            class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden="true"
+                        />
+                        <Input
+                            type="search"
+                            name="search"
+                            :default-value="search"
+                            placeholder="Buscar tallas..."
+                            aria-label="Buscar tallas"
+                            class="pl-9"
+                        />
+                    </div>
 
                     <Button type="submit" variant="outline">Buscar</Button>
                 </form>
@@ -99,14 +103,16 @@ const eliminarTalla = (talla: Talla) => {
                     <tr>
                         <th class="px-4 py-3 text-sm font-medium">ID</th>
                         <th class="px-4 py-3 text-sm font-medium">Nombre</th>
-                        <th class="w-24 px-4 py-3 text-right text-sm font-medium">
+                        <th
+                            class="w-24 px-4 py-3 text-right text-sm font-medium"
+                        >
                             Acciones
                         </th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr
-                        v-for="talla in tallas"
+                        v-for="talla in tallas.data"
                         :key="talla.id"
                         class="border-b border-sidebar-border/70 last:border-b-0"
                     >
@@ -138,13 +144,18 @@ const eliminarTalla = (talla: Talla) => {
                             </div>
                         </td>
                     </tr>
-                    <tr v-if="tallas.length === 0">
-                        <td colspan="3" class="px-4 py-8 text-center text-sm text-muted-foreground">
+                    <tr v-if="tallas.data.length === 0">
+                        <td
+                            colspan="3"
+                            class="px-4 py-8 text-center text-sm text-muted-foreground"
+                        >
                             No hay tallas registradas.
                         </td>
                     </tr>
                 </tbody>
             </table>
         </div>
+
+        <Pagination :links="tallas.links" />
     </div>
 </template>

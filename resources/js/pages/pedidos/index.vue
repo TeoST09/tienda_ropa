@@ -2,6 +2,8 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { Eye } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
+import Pagination from '@/components/Pagination.vue';
+import type { PaginatedData } from '@/types/pagination';
 
 type Usuario = {
     id: number;
@@ -31,7 +33,7 @@ type LineaPedido = {
 };
 
 const props = defineProps<{
-    pedidos: Pedido[];
+    pedidos: PaginatedData<Pedido>;
     lineasPedidos: LineaPedido[];
 }>();
 
@@ -81,7 +83,7 @@ const estadoClase = (estado: string): string => {
                 </thead>
                 <tbody>
                     <tr
-                        v-for="pedido in pedidos"
+                        v-for="pedido in pedidos.data"
                         :key="pedido.id"
                         class="border-b border-sidebar-border/70 last:border-b-0"
                     >
@@ -90,7 +92,10 @@ const estadoClase = (estado: string): string => {
                         </td>
                         <td class="px-4 py-3 text-sm">
                             {{ pedido.fecha ?? '—' }}
-                            <span v-if="pedido.hora" class="text-muted-foreground">
+                            <span
+                                v-if="pedido.hora"
+                                class="text-muted-foreground"
+                            >
                                 · {{ pedido.hora }}
                             </span>
                         </td>
@@ -162,7 +167,7 @@ const estadoClase = (estado: string): string => {
                             </Button>
                         </td>
                     </tr>
-                    <tr v-if="pedidos.length === 0">
+                    <tr v-if="pedidos.data.length === 0">
                         <td
                             colspan="6"
                             class="px-4 py-8 text-center text-sm text-muted-foreground"
@@ -173,5 +178,7 @@ const estadoClase = (estado: string): string => {
                 </tbody>
             </table>
         </div>
+
+        <Pagination :links="pedidos.links" />
     </div>
 </template>

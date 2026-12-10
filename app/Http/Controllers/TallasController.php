@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Talla;
-use Inertia\Inertia;
-use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class TallasController extends Controller
 {
@@ -25,7 +25,7 @@ class TallasController extends Controller
         }
 
         return Inertia::render('tallas/index', [
-            'tallas' => $query->get(),
+            'tallas' => $query->paginate(10)->withQueryString(),
             'search' => $search,
         ]);
     }

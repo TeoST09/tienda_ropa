@@ -2,6 +2,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Shirt, ShoppingCart } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
+import Pagination from '@/components/Pagination.vue';
+import type { PaginatedData } from '@/types/pagination';
 
 type Producto = {
     id: number;
@@ -17,7 +19,7 @@ type Producto = {
 };
 
 defineProps<{
-    productos: Producto[];
+    productos: PaginatedData<Producto>;
 }>();
 
 const page = usePage();
@@ -69,11 +71,11 @@ const tieneOferta = (producto: Producto) => Number(producto.oferta ?? 0) > 0;
         </header>
 
         <div
-            v-if="productos.length > 0"
+            v-if="productos.data.length > 0"
             class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
             <article
-                v-for="producto in productos"
+                v-for="producto in productos.data"
                 :key="producto.id"
                 class="group overflow-hidden rounded-2xl border border-sidebar-border/70 bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
             >
@@ -159,8 +161,10 @@ const tieneOferta = (producto: Producto) => Number(producto.oferta ?? 0) > 0;
             </article>
         </div>
 
+        <Pagination v-if="productos.data.length > 0" :links="productos.links" />
+
         <div
-            v-else
+            v-if="productos.data.length === 0"
             class="rounded-2xl border border-dashed border-sidebar-border/70 px-6 py-16 text-center"
         >
             <Shirt

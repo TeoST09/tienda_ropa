@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Minus, Plus, ShoppingBag } from '@lucide/vue';
-import { computed } from 'vue';
 import { Button } from '@/components/ui/button';
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import Pagination from '@/components/Pagination.vue';
+import type { PaginatedData } from '@/types/pagination';
 
 type ProductoCarrito = {
     id: number;
@@ -18,7 +19,8 @@ type ProductoCarrito = {
 };
 
 const props = defineProps<{
-    productos: ProductoCarrito[];
+    productos: PaginatedData<ProductoCarrito>;
+    totalCentavos: number;
 }>();
 
 const form = useForm({
@@ -30,16 +32,6 @@ const form = useForm({
 
 const tieneOferta = (producto: ProductoCarrito) =>
     Number(producto.oferta ?? 0) > 0;
-
-const totalCentavos = computed(() =>
-    props.productos.reduce((total, producto) => {
-        const precio = tieneOferta(producto)
-            ? producto.oferta
-            : producto.precio;
-
-        return total + Math.round(Number(precio) * 100) * producto.cantidad;
-    }, 0),
-);
 
 const aumentarCantidad = (productoId: number) => {
     router.post('/carrito/agregar', { producto_id: productoId });
@@ -76,9 +68,9 @@ const comprar = () => {
             </Button>
         </header>
 
-        <div v-if="productos.length > 0" class="space-y-4">
+        <div v-if="productos.data.length > 0" class="space-y-4">
             <article
-                v-for="producto in productos"
+                v-for="producto in productos.data"
                 :key="producto.id"
                 class="flex flex-col gap-4 rounded-xl border border-sidebar-border/70 bg-card p-4 sm:flex-row sm:items-center"
             >
@@ -99,9 +91,7 @@ const comprar = () => {
                     <h2 class="truncate text-lg font-semibold">
                         {{ producto.nombre }}
                     </h2>
-                    <p class="mt-1 text-sm text-muted-foreground">
-                        Cantidad
-                    </p>
+                    <p class="mt-1 text-sm text-muted-foreground">Cantidad</p>
                 </div>
 
                 <div class="flex items-center gap-2">
@@ -146,6 +136,8 @@ const comprar = () => {
                 </div>
             </article>
 
+            <Pagination :links="productos.links" />
+
             <form
                 class="space-y-5 rounded-xl border border-sidebar-border/70 bg-card p-5"
                 @submit.prevent="comprar"
@@ -153,7 +145,7 @@ const comprar = () => {
                 <div class="flex items-center justify-between gap-4">
                     <h2 class="text-lg font-semibold">Datos de entrega</h2>
                     <p class="text-lg font-bold">
-                        Total: ${{ (totalCentavos / 100).toFixed(2) }}
+                        Total: ${{ (props.totalCentavos / 100).toFixed(2) }}
                     </p>
                 </div>
 

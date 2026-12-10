@@ -136,8 +136,7 @@ defineProps<{
                             v-if="linea.imagen"
                             :src="`/imagenes/${linea.imagen}`"
                             :alt="
-                                linea.nombre ??
-                                `Producto #${linea.producto_id}`
+                                linea.nombre ?? `Producto #${linea.producto_id}`
                             "
                             class="size-14 shrink-0 rounded-md object-cover"
                         />
@@ -148,14 +147,15 @@ defineProps<{
                             Sin imagen
                         </div>
                         <div class="min-w-0">
-                        <p class="font-medium">
-                            {{
-                                linea.nombre ?? `Producto #${linea.producto_id}`
-                            }}
-                        </p>
-                        <p class="text-sm text-muted-foreground">
-                            Producto #{{ linea.producto_id }}
-                        </p>
+                            <p class="font-medium">
+                                {{
+                                    linea.nombre ??
+                                    `Producto #${linea.producto_id}`
+                                }}
+                            </p>
+                            <p class="text-sm text-muted-foreground">
+                                Producto #{{ linea.producto_id }}
+                            </p>
                         </div>
                     </div>
                     <p class="text-sm font-medium">

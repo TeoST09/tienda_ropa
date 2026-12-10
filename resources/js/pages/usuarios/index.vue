@@ -3,6 +3,8 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { Eye, Pencil, Search, Trash2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import Pagination from '@/components/Pagination.vue';
+import type { PaginatedData } from '@/types/pagination';
 
 type Usuario = {
     id: number;
@@ -12,7 +14,7 @@ type Usuario = {
 };
 
 defineProps<{
-    usuarios: Usuario[];
+    usuarios: PaginatedData<Usuario>;
     search: string;
 }>();
 
@@ -81,7 +83,7 @@ const eliminarUsuario = (usuario: Usuario) => {
                 </thead>
                 <tbody>
                     <tr
-                        v-for="usuario in usuarios"
+                        v-for="usuario in usuarios.data"
                         :key="usuario.id"
                         class="border-b border-sidebar-border/70 last:border-b-0"
                     >
@@ -131,7 +133,7 @@ const eliminarUsuario = (usuario: Usuario) => {
                             </div>
                         </td>
                     </tr>
-                    <tr v-if="usuarios.length === 0">
+                    <tr v-if="usuarios.data.length === 0">
                         <td
                             colspan="5"
                             class="px-4 py-8 text-center text-sm text-muted-foreground"
@@ -142,5 +144,7 @@ const eliminarUsuario = (usuario: Usuario) => {
                 </tbody>
             </table>
         </div>
+
+        <Pagination :links="usuarios.links" />
     </div>
 </template>

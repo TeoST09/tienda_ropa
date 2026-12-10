@@ -6,6 +6,8 @@ import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { FlashToast } from '@/types/ui';
+import Pagination from '@/components/Pagination.vue';
+import type { PaginatedData } from '@/types/pagination';
 
 type Usuario = {
     id: number;
@@ -23,7 +25,7 @@ type Pedido = {
 };
 
 defineProps<{
-    pedidos: Pedido[];
+    pedidos: PaginatedData<Pedido>;
     search: string;
 }>();
 
@@ -122,7 +124,7 @@ const eliminarPedido = (pedido: Pedido) => {
                 </thead>
                 <tbody>
                     <tr
-                        v-for="pedido in pedidos"
+                        v-for="pedido in pedidos.data"
                         :key="pedido.id"
                         class="border-b border-sidebar-border/70 last:border-b-0"
                     >
@@ -209,7 +211,7 @@ const eliminarPedido = (pedido: Pedido) => {
                             </div>
                         </td>
                     </tr>
-                    <tr v-if="pedidos.length === 0">
+                    <tr v-if="pedidos.data.length === 0">
                         <td
                             colspan="6"
                             class="px-4 py-8 text-center text-sm text-muted-foreground"
@@ -220,5 +222,7 @@ const eliminarPedido = (pedido: Pedido) => {
                 </tbody>
             </table>
         </div>
+
+        <Pagination :links="pedidos.links" />
     </div>
 </template>

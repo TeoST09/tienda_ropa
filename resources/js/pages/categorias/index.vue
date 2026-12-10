@@ -5,7 +5,9 @@ import { Pencil, Search, Trash2 } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import Pagination from '@/components/Pagination.vue';
 import type { FlashToast } from '@/types/ui';
+import type { PaginatedData } from '@/types/pagination';
 
 type Categoria = {
     id: number;
@@ -13,7 +15,7 @@ type Categoria = {
 };
 
 defineProps<{
-    categorias: Categoria[];
+    categorias: PaginatedData<Categoria>;
     search: string;
 }>();
 
@@ -54,7 +56,9 @@ const eliminarCategoria = (categoria: Categoria) => {
     <Head title="Categorías" />
 
     <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+            class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+        >
             <div>
                 <h1 class="text-2xl font-semibold">Categorías</h1>
                 <p class="mt-1 text-sm text-muted-foreground">
@@ -98,14 +102,16 @@ const eliminarCategoria = (categoria: Categoria) => {
                     <tr>
                         <th class="px-4 py-3 text-sm font-medium">ID</th>
                         <th class="px-4 py-3 text-sm font-medium">Nombre</th>
-                        <th class="w-24 px-4 py-3 text-right text-sm font-medium">
+                        <th
+                            class="w-24 px-4 py-3 text-right text-sm font-medium"
+                        >
                             Acciones
                         </th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr
-                        v-for="categoria in categorias"
+                        v-for="categoria in categorias.data"
                         :key="categoria.id"
                         class="border-b border-sidebar-border/70 last:border-b-0"
                     >
@@ -139,7 +145,7 @@ const eliminarCategoria = (categoria: Categoria) => {
                             </div>
                         </td>
                     </tr>
-                    <tr v-if="categorias.length === 0">
+                    <tr v-if="categorias.data.length === 0">
                         <td
                             colspan="3"
                             class="px-4 py-8 text-center text-sm text-muted-foreground"
@@ -150,5 +156,7 @@ const eliminarCategoria = (categoria: Categoria) => {
                 </tbody>
             </table>
         </div>
+
+        <Pagination :links="categorias.links" />
     </div>
 </template>

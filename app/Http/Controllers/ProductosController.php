@@ -14,7 +14,10 @@ class ProductosController extends Controller
 {
     public function indexUser()
     {
-        $productos = Productos::with(['categoria', 'color', 'talla'])->get();
+        $productos = Productos::with(['categoria', 'color', 'talla'])
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
 
         return inertia('productos/index', [
             'productos' => $productos,
@@ -30,7 +33,7 @@ class ProductosController extends Controller
         ]);
     }
 
-    //Administrador
+    // Administrador
 
     public function index(Request $request)
     {
@@ -64,7 +67,7 @@ class ProductosController extends Controller
             $query->where('color_id', $filters['color_id']);
         }
 
-        $productos = $query->get();
+        $productos = $query->paginate(10)->withQueryString();
 
         return inertia('productos/admin/index', [
             'productos' => $productos,

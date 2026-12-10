@@ -5,7 +5,9 @@ import { Eye, Pencil, Search, Trash2 } from '@lucide/vue';
 import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import Pagination from '@/components/Pagination.vue';
 import type { FlashToast } from '@/types/ui';
+import type { PaginatedData } from '@/types/pagination';
 
 type Opcion = {
     id: number;
@@ -23,7 +25,7 @@ type Producto = {
 };
 
 defineProps<{
-    productos: Producto[];
+    productos: PaginatedData<Producto>;
     search: string;
     stock: string | number;
     talla_id: string | number;
@@ -70,7 +72,9 @@ const eliminarProducto = (producto: Producto) => {
 
     <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <div class="flex flex-col gap-4">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div
+                class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            >
                 <div>
                     <h1 class="text-2xl font-semibold">Productos</h1>
                     <p class="mt-1 text-sm text-muted-foreground">
@@ -117,7 +121,7 @@ const eliminarProducto = (producto: Producto) => {
                     name="talla_id"
                     :value="talla_id"
                     aria-label="Filtrar por talla"
-                    class="border-input bg-background text-foreground dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 [color-scheme:light] dark:[color-scheme:dark] h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                    class="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground [color-scheme:light] shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30 dark:[color-scheme:dark]"
                 >
                     <option value="" class="bg-popover text-popover-foreground">
                         Todas las tallas
@@ -136,7 +140,7 @@ const eliminarProducto = (producto: Producto) => {
                     name="color_id"
                     :value="color_id"
                     aria-label="Filtrar por color"
-                    class="border-input bg-background text-foreground dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 [color-scheme:light] dark:[color-scheme:dark] h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs outline-none focus-visible:ring-[3px]"
+                    class="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm text-foreground [color-scheme:light] shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30 dark:[color-scheme:dark]"
                 >
                     <option value="" class="bg-popover text-popover-foreground">
                         Todos los colores
@@ -170,14 +174,16 @@ const eliminarProducto = (producto: Producto) => {
                         <th class="px-4 py-3 text-sm font-medium">Talla</th>
                         <th class="px-4 py-3 text-sm font-medium">Precio</th>
                         <th class="px-4 py-3 text-sm font-medium">Stock</th>
-                        <th class="w-24 px-4 py-3 text-right text-sm font-medium">
+                        <th
+                            class="w-24 px-4 py-3 text-right text-sm font-medium"
+                        >
                             Acciones
                         </th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr
-                        v-for="producto in productos"
+                        v-for="producto in productos.data"
                         :key="producto.id"
                         class="border-b border-sidebar-border/70 last:border-b-0"
                     >
@@ -216,7 +222,9 @@ const eliminarProducto = (producto: Producto) => {
                                     size="icon"
                                     :aria-label="`Ver producto ${producto.nombre}`"
                                 >
-                                    <Link :href="`/productos/admin/${producto.id}`">
+                                    <Link
+                                        :href="`/productos/admin/${producto.id}`"
+                                    >
                                         <Eye class="size-4" />
                                     </Link>
                                 </Button>
@@ -244,7 +252,7 @@ const eliminarProducto = (producto: Producto) => {
                             </div>
                         </td>
                     </tr>
-                    <tr v-if="productos.length === 0">
+                    <tr v-if="productos.data.length === 0">
                         <td
                             colspan="7"
                             class="px-4 py-8 text-center text-sm text-muted-foreground"
@@ -255,5 +263,7 @@ const eliminarProducto = (producto: Producto) => {
                 </tbody>
             </table>
         </div>
+
+        <Pagination :links="productos.links" />
     </div>
 </template>

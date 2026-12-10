@@ -14,19 +14,19 @@ class UsuariosController extends Controller
             'search' => 'nullable|string|max:255',
         ]);
 
-        $search = $validation['search'] ?? null;
+        $search = trim($validation['search'] ?? '');
+        $query = User::query()->orderBy('id');
 
-        if ($search) {
-            $consulta = User::where('name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")
-                ->get();
-        } else {
-            $consulta = User::all();
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
         }
 
         return inertia('usuarios/index', [
-            'usuarios' => $consulta,
-            'search' => $search ?? '',
+            'usuarios' => $query->paginate(10)->withQueryString(),
+            'search' => $search,
         ]);
     }
 

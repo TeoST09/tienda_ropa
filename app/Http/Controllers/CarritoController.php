@@ -17,15 +17,30 @@ class CarritoController extends Controller
     {
         $carrito = session()->get('carrito', []);
 
-        $productos = Productos::whereIn('id', array_keys($carrito))->get()->map(function ($producto) use ($carrito) {
-            $producto->cantidad = $carrito[$producto->id];
+        $idsProductos = array_keys($carrito);
+        $totalCentavos = Productos::whereIn('id', $idsProductos)
+            ->get()
+            ->sum(function ($producto) use ($carrito) {
+                $precio = (float) $producto->oferta > 0
+                    ? $producto->oferta
+                    : $producto->precio;
 
-            return $producto;
-        });
+                return (int) round((float) $precio * 100) * $carrito[$producto->id];
+            });
+
+        $productos = Productos::whereIn('id', $idsProductos)
+            ->paginate(10)
+            ->withQueryString()
+            ->through(function ($producto) use ($carrito) {
+                $producto->cantidad = $carrito[$producto->id];
+
+                return $producto;
+            });
 
         return inertia('carrito/index', [
             'carrito' => $carrito,
             'productos' => $productos,
+            'totalCentavos' => $totalCentavos,
         ]);
     }
 

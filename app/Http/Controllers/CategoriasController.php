@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Categorias;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class CategoriasController extends Controller
 {
     public function index(Request $request)
-    {   
+    {
         $validate = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
         ]);
@@ -22,18 +22,21 @@ class CategoriasController extends Controller
             $query->where('nombre', 'like', "%{$search}%");
         }
 
-        $consulta = $query->get();
+        $consulta = $query->paginate(10)->withQueryString();
 
         return inertia('categorias/index', [
-            'categorias' => $consulta
+            'categorias' => $consulta,
+            'search' => $search,
         ]);
     }
 
-    public function create(){
+    public function create()
+    {
         return inertia('categorias/create');
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $request->validate([
             'nombre' => ['required', 'string', 'max:255', 'unique:categorias,nombre'],
         ]);
@@ -48,15 +51,17 @@ class CategoriasController extends Controller
         return to_route('categorias.index');
     }
 
-    public function edit(Categorias $categoria){
-        return inertia('categorias/edit',[
-            'categoria' => $categoria
+    public function edit(Categorias $categoria)
+    {
+        return inertia('categorias/edit', [
+            'categoria' => $categoria,
         ]);
     }
 
-    public function update(Request $request, Categorias $categoria){
+    public function update(Request $request, Categorias $categoria)
+    {
         $request->validate([
-            'nombre' => ['required', 'string', 'max:255', 'unique:categorias,nombre,' . $categoria->id],
+            'nombre' => ['required', 'string', 'max:255', 'unique:categorias,nombre,'.$categoria->id],
         ]);
 
         $categoria->update($request->all());
@@ -69,7 +74,8 @@ class CategoriasController extends Controller
         return to_route('categorias.index');
     }
 
-    public function destroy(Categorias $categoria){
+    public function destroy(Categorias $categoria)
+    {
         $categoria->delete();
 
         Inertia::flash('alert', [

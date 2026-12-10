@@ -13,11 +13,17 @@ class PedidosController extends Controller
 {
     public function index()
     {
-        $pedidos = Pedidos::where('usuario_id', auth()->id())->get();
+        $pedidos = Pedidos::where('usuario_id', auth()->id())
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
 
         $lineasPedidos = LineaPedidos::query()
             ->join('productos', 'productos.id', '=', 'lineas_pedidos.producto_id')
-            ->whereIn('lineas_pedidos.pedido_id', $pedidos->pluck('id'))
+            ->whereIn(
+                'lineas_pedidos.pedido_id',
+                $pedidos->getCollection()->pluck('id'),
+            )
             ->select([
                 'lineas_pedidos.id',
                 'lineas_pedidos.pedido_id',
@@ -83,7 +89,7 @@ class PedidosController extends Controller
         }
 
         return inertia('pedidos/admin/index', [
-            'pedidos' => $query->get(),
+            'pedidos' => $query->paginate(10)->withQueryString(),
             'search' => $search,
         ]);
     }

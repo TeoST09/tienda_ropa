@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Colores;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class ColoresController extends Controller
@@ -23,9 +23,11 @@ class ColoresController extends Controller
             $query->where('nombre', 'like', "%{$search}%");
         }
 
-        $consulta = $query->get();
+        $consulta = $query->paginate(10)->withQueryString();
+
         return inertia('colores/index', [
-            'colores' => $consulta
+            'colores' => $consulta,
+            'search' => $search,
         ]);
     }
 
@@ -50,13 +52,15 @@ class ColoresController extends Controller
         return to_route('colores.index');
     }
 
-    public function edit(Colores $color){
-        return inertia('colores/edit',[
-            'color' => $color
+    public function edit(Colores $color)
+    {
+        return inertia('colores/edit', [
+            'color' => $color,
         ]);
     }
 
-    public function update(Request $request, Colores $color){
+    public function update(Request $request, Colores $color)
+    {
         $request->validate([
             'nombre' => ['required', 'string', 'max:255', 'unique:colores,nombre,'.$color->id],
         ]);
@@ -71,7 +75,8 @@ class ColoresController extends Controller
         return to_route('colores.index');
     }
 
-    public function destroy(Colores $color){
+    public function destroy(Colores $color)
+    {
         $color->delete();
 
         Inertia::flash('alert', [
