@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Colores;
+use App\Models\Productos;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -77,6 +78,15 @@ class ColoresController extends Controller
 
     public function destroy(Colores $color)
     {
+        if (Productos::query()->where('color_id', $color->id)->exists()) {
+            Inertia::flash('alert', [
+                'type' => 'error',
+                'message' => "No se puede eliminar el color {$color->nombre} porque está asignado a productos.",
+            ]);
+
+            return to_route('colores.index');
+        }
+
         $color->delete();
 
         Inertia::flash('alert', [

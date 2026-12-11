@@ -104,6 +104,17 @@ class UsuariosController extends Controller
 
     public function destroy(User $usuario)
     {
+        $countAdmin = User::where('rol', 2)->count();
+
+        if ((int) $usuario->rol === 2 && $countAdmin <= 1) {
+            Inertia::flash('alert', [
+                'type' => 'error',
+                'message' => 'No se puede eliminar el unico administrador.',
+            ]);
+
+            return to_route('usuarios.index');
+        }
+
         $usuario->delete();
 
         Inertia::flash('alert', [

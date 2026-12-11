@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { watch } from 'vue';
 import { Eye, Pencil, Search, Trash2 } from '@lucide/vue';
+import { toast } from 'vue-sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import Pagination from '@/components/Pagination.vue';
+import type { FlashToast } from '@/types/ui';
 import type { PaginatedData } from '@/types/pagination';
 
 type Usuario = {
@@ -17,6 +20,30 @@ defineProps<{
     usuarios: PaginatedData<Usuario>;
     search: string;
 }>();
+
+const page = usePage<{
+    flash: {
+        alert?: FlashToast;
+    };
+}>();
+
+watch(
+    () => page.flash.alert as FlashToast | undefined,
+    (alert) => {
+        if (alert) {
+            if (alert.type === 'success') {
+                toast.success(alert.message);
+            } else if (alert.type === 'error') {
+                toast.error(alert.message);
+            } else if (alert.type === 'warning') {
+                toast.warning(alert.message);
+            } else {
+                toast.info(alert.message);
+            }
+        }
+    },
+    { immediate: true },
+);
 
 const eliminarUsuario = (usuario: Usuario) => {
     if (confirm(`¿Eliminar al usuario ${usuario.name}?`)) {

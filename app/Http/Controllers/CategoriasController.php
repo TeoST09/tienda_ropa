@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categorias;
+use App\Models\Productos;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -76,6 +77,15 @@ class CategoriasController extends Controller
 
     public function destroy(Categorias $categoria)
     {
+        if (Productos::query()->where('categoria_id', $categoria->id)->exists()) {
+            Inertia::flash('alert', [
+                'type' => 'error',
+                'message' => "No se puede eliminar la categoría {$categoria->nombre} porque está asignada a productos.",
+            ]);
+
+            return to_route('categorias.index');
+        }
+
         $categoria->delete();
 
         Inertia::flash('alert', [

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Productos;
 use App\Models\Talla;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -81,6 +82,15 @@ class TallasController extends Controller
 
     public function destroy(Talla $talla): RedirectResponse
     {
+        if (Productos::query()->where('talla_id', $talla->id)->exists()) {
+            Inertia::flash('alert', [
+                'type' => 'error',
+                'message' => "No se puede eliminar la talla {$talla->nombre} porque está asignada a productos.",
+            ]);
+
+            return to_route('tallas.index');
+        }
+
         $talla->delete();
 
         Inertia::flash('alert', [
